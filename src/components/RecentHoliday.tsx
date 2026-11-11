@@ -15,14 +15,17 @@ const RecentHoliday = () => {
   
   const isChineseLocale = i18n.language.startsWith('zh');
 
-  if (!recentHoliday) {
-    return null;
-  }
+  // 分享的是当前展示的日历，与是否有后续假期无关，按钮始终可用
+  const date = recentHoliday?.date;
+  const details = recentHoliday?.details;
+  const distanceOfDays = recentHoliday?.distanceOfDays;
 
-  const { date, details, distanceOfDays } = recentHoliday;
-  
   // 获取假期名称，根据语言环境选择
   const getHolidayName = () => {
+    if (!details) {
+      return '';
+    }
+
     if (isChineseLocale) {
       return details.chinese;
     }
@@ -37,6 +40,10 @@ const RecentHoliday = () => {
   };
 
   const navigateToHoliday = () => {
+    if (!date) {
+      return;
+    }
+
     setCurrentMonth(date.getMonth());
     setCurrentYear(date.getFullYear());
     setSelectedDate(date);
@@ -45,7 +52,7 @@ const RecentHoliday = () => {
   return (
     <div className='flex items-center justify-between px-3 py-2 bg-slate-100 md:px-6 md:py-4 dark:bg-zinc-900/20'>
       <div className='flex items-center w-full text-xs text-gray-700 md:text-sm dark:text-zinc-200'>
-        {isChineseLocale ? (
+        {recentHoliday && isChineseLocale && (
           <>
             距离
             <div
@@ -64,7 +71,8 @@ const RecentHoliday = () => {
             </span>
             天
           </>
-        ) : (
+        )}
+        {recentHoliday && !isChineseLocale && (
           <>
             <span
               className='px-1 mx-1 font-bold text-slate-500 dark:text-zinc-50'
